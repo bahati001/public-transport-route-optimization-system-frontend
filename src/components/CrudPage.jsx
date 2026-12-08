@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { readError, readMessage } from "../api/api";
 import Feedback from "./Feedback";
@@ -86,10 +85,52 @@ export default function CrudPage({
 
     if (saving) return;
 
+    const invalidField = fields.find(field => {
+      const value = String(form[field.name] ?? "").trim();
+
+      if (field.required !== false && !value) {
+        return true;
+      }
+
+      if (!value) return false;
+
+      if (field.minLength && value.length < field.minLength) {
+        return true;
+      }
+
+      if (field.maxLength && value.length > field.maxLength) {
+        return true;
+      }
+
+      if (
+        field.pattern &&
+        !new RegExp(`^(?:${field.pattern})$`).test(value)
+      ) {
+        return true;
+      }
+
+      return false;
+    });
+
+    if (invalidField) {
+      setMessage(
+        `Please enter a valid ${invalidField.label.toLowerCase()}.`
+      );
+      setIsError(true);
+      return;
+    }
+
     setSaving(true);
 
     try {
-      const data = normalize(form);
+      const cleanedForm = Object.fromEntries(
+        Object.entries(form).map(([key, value]) => [
+          key,
+          typeof value === "string" ? value.trim() : value
+        ])
+      );
+
+      const data = normalize(cleanedForm);
 
       const response = editingId
         ? await update(editingId, data)
