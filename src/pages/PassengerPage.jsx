@@ -30,7 +30,9 @@ export default function PassengerPage() {
 
     try {
       const response = await searchPassengersByLastName(lastName);
-      const results = Array.isArray(response.data) ? response.data : [];
+      const results = Array.isArray(response.data)
+        ? response.data
+        : [];
 
       setSearchRows(results);
       setMessage(
@@ -45,6 +47,14 @@ export default function PassengerPage() {
     }
   }
 
+  function showAllPassengers() {
+    setSearch("");
+    setSearchRows(null);
+    setMessage("");
+    setError(false);
+    setReloadToken(value => value + 1);
+  }
+
   const toolbar = (
     <div className="toolbar search-toolbar">
       <label className="search-label">
@@ -52,6 +62,11 @@ export default function PassengerPage() {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter") {
+              searchNow();
+            }
+          }}
           placeholder="Enter last name"
         />
       </label>
@@ -62,13 +77,7 @@ export default function PassengerPage() {
 
       <button
         className="button secondary"
-        onClick={() => {
-          setSearch("");
-          setSearchRows(null);
-          setMessage("");
-          setError(false);
-          setReloadToken(value => value + 1);
-        }}
+        onClick={showAllPassengers}
       >
         Show all
       </button>
